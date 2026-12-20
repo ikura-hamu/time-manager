@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797778674369,
+      "tag": "20261220145754_cloudy_deathstrike",
+      "breakpoints": true
+    }
+  ]
+}

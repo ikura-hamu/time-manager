@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.void/
+.wrangler/
+.cloudflare/
+.env
+*.local
+.void-wrangler.jsonc
