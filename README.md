@@ -34,3 +34,20 @@ pnpm run owner you@example.com --remote
 本番のログインとパスワード再設定には、本番 D1 に対する `--remote` 付きの初期化コマンドを使用します。初回のログインは、デプロイ後に表示される Worker の URL で確認します。
 
 イベントと計測記録のスキーマは `db/schema.ts` にあります。認証テーブルを含む SQL マイグレーションは `pnpm exec void db generate` で生成し、変更と一緒にコミットしてください。
+
+## コードチェックと自動デプロイ
+
+```sh
+pnpm run lint
+pnpm run format
+pnpm run format:check
+```
+
+GitHub Actions はプルリクエストと `main` への push で lint、整形チェック、型チェック、テスト、ビルドを実行します。 `main` のチェックが通ると、Void が Cloudflare Workers にデプロイします。Actions の画面からも `main` のワークフローを手動実行できます。
+
+自動デプロイを有効にするには、GitHub リポジトリの **Settings → Secrets and variables → Actions** で次を設定します。
+
+- **Repository secret `CLOUDFLARE_API_TOKEN`** に、対象アカウントの Workers と D1 を操作できる Cloudflare API トークンを登録します。初回デプロイでは Worker と D1 を作成できる権限が必要です。
+- トークンが複数の Cloudflare アカウントにアクセスできる場合は、**Repository variable `CLOUDFLARE_ACCOUNT_ID`** に対象アカウント ID を設定します。
+
+トークンを登録するまでは CI のみ動き、デプロイはスキップされます。本番 D1 の本人アカウントは初回デプロイ後に前節の `pnpm run owner … --remote` で一度作成します。

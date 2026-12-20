@@ -35,7 +35,11 @@ export function tokyoInput(iso: string) {
 export function readTokyoInput(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/.test(value)) return null
   const time = Date.parse(value + '+09:00')
-  if (!Number.isFinite(time) || tokyoInput(new Date(time).toISOString()).slice(0, 16) !== value.slice(0, 16)) return null
+  if (
+    !Number.isFinite(time) ||
+    tokyoInput(new Date(time).toISOString()).slice(0, 16) !== value.slice(0, 16)
+  )
+    return null
   return new Date(time).toISOString()
 }
 

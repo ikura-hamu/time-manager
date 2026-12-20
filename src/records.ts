@@ -11,14 +11,23 @@ export function serialize(row: typeof entries.$inferSelect): Entry {
   }
 }
 
-export const activeEntry = () => db.select().from(entries).where(sql`${entries.endedAtMs} IS NULL`).get()
+export const activeEntry = () =>
+  db
+    .select()
+    .from(entries)
+    .where(sql`${entries.endedAtMs} IS NULL`)
+    .get()
 
 export function apiError(code: string, message: string) {
   return { error: { code, message } }
 }
 
 export function timestamp(value: unknown) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return null
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)
+  )
+    return null
   const ms = Date.parse(value)
   if (!Number.isFinite(ms)) return null
   const canonical = value.includes('.') ? value : value.replace('Z', '.000Z')
@@ -31,7 +40,9 @@ export async function report(date: string, weekly: boolean) {
   const from = parseDay(first)!
   const to = parseDay(last)!
   const now = Date.now()
-  const rows = await db.select({ entry: entries, name: events.name }).from(entries)
+  const rows = await db
+    .select({ entry: entries, name: events.name })
+    .from(entries)
     .innerJoin(events, sql`${events.id} = ${entries.eventId}`)
     .where(sql`${entries.startedAtMs} < ${to}
       AND (${entries.endedAtMs} > ${from} OR (${entries.endedAtMs} IS NULL AND ${now} >= ${from}))`)
@@ -41,7 +52,11 @@ export async function report(date: string, weekly: boolean) {
     if (entry.endedAtMs === null) continue
     const durationMs = overlap(entry.startedAtMs, entry.endedAtMs, from, to)
     const current = totals.get(entry.eventId)?.durationMs ?? 0
-    totals.set(entry.eventId, { eventId: entry.eventId, eventName: name, durationMs: current + durationMs })
+    totals.set(entry.eventId, {
+      eventId: entry.eventId,
+      eventName: name,
+      durationMs: current + durationMs,
+    })
   }
   const sorted = [...totals.values()].sort((left, right) => right.durationMs - left.durationMs)
   if (weekly) return { weekStart: first, weekEndExclusive: last, totals: sorted }
@@ -51,9 +66,10 @@ export async function report(date: string, weekly: boolean) {
     entries: rows.map(({ entry }) => ({
       ...serialize(entry),
       visibleStartedAt: new Date(Math.max(entry.startedAtMs, from)).toISOString(),
-      visibleEndedAt: entry.endedAtMs === null && now < to
-        ? null
-        : new Date(Math.min(entry.endedAtMs ?? now, to)).toISOString(),
+      visibleEndedAt:
+        entry.endedAtMs === null && now < to
+          ? null
+          : new Date(Math.min(entry.endedAtMs ?? now, to)).toISOString(),
     })),
   }
 }
