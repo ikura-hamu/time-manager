@@ -7,18 +7,18 @@
 Node.js 24.22 以降の 24 系、または 26.12 以降の 26 系を使います。
 
 ```sh
-npm ci
-npx void db migrate
-npm run owner -- you@example.com
-npm run dev
+pnpm install --frozen-lockfile
+pnpm exec void db migrate
+pnpm run owner you@example.com
+pnpm run dev
 ```
 
 初期化コマンドでは12〜128文字のパスワードを端末で入力します。作成したメールアドレスとパスワードでログインしてください。同じコマンドを再実行するとパスワードが更新され、既存セッションが失効します。
 
 ```sh
-npm test
-npm run typecheck
-npm run build
+pnpm test
+pnpm run typecheck
+pnpm run build
 ```
 
 ## Cloudflare デプロイ
@@ -26,11 +26,11 @@ npm run build
 Cloudflare Workers と D1 を使用します。デプロイ先を接続してから、Worker とマイグレーションを公開します。
 
 ```sh
-npx void connect --platform cloudflare
-npx void deploy --platform cloudflare
-npm run owner -- you@example.com --remote
+pnpm exec void connect --platform cloudflare
+pnpm exec void deploy --platform cloudflare
+pnpm run owner you@example.com --remote
 ```
 
 本番のログインとパスワード再設定には、本番 D1 に対する `--remote` 付きの初期化コマンドを使用します。初回のログインは、デプロイ後に表示される Worker の URL で確認します。
 
-イベントと計測記録のスキーマは `db/schema.ts` にあります。認証テーブルを含む SQL マイグレーションは `npx void db generate` で生成し、変更と一緒にコミットしてください。
+イベントと計測記録のスキーマは `db/schema.ts` にあります。認証テーブルを含む SQL マイグレーションは `pnpm exec void db generate` で生成し、変更と一緒にコミットしてください。

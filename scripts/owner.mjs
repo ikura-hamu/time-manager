@@ -9,7 +9,7 @@ const [emailArgument, ...flags] = process.argv.slice(2)
 const email = emailArgument?.trim().toLowerCase()
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   || flags.length > 1 || flags.some((flag) => flag !== '--remote')) {
-  console.error('Usage: npm run owner -- owner@example.com [--remote]')
+  console.error('Usage: pnpm run owner owner@example.com [--remote]')
   process.exit(1)
 }
 
@@ -61,7 +61,7 @@ try {
       ON CONFLICT(id) DO UPDATE SET password = excluded.password, updatedAt = excluded.updatedAt;
       DELETE FROM "session" WHERE userId = ${id};
     `, { mode: 0o600 })
-    const result = spawnSync('npx', ['--no-install', 'void', 'db', 'execute', '--file', file, ...flags, '--yes'], {
+    const result = spawnSync('pnpm', ['exec', 'void', 'db', 'execute', '--file', file, ...flags, '--yes'], {
       stdio: 'ignore',
     })
     if (result.status !== 0) {
