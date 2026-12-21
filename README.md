@@ -23,7 +23,10 @@ pnpm run build
 
 ## Cloudflare デプロイ
 
-Cloudflare Workers と D1 を使用します。デプロイ先を接続してから、Worker とマイグレーションを公開します。
+Cloudflare Workers と D1 を使用します。本番のカスタムドメインは `tm.ikura-hamu.work` です。
+`ikura-hamu.work` のゾーンと Worker は同じ Cloudflare アカウントに置き、デプロイ用トークンに対象ゾーンの **Workers Routes Write** 権限を付けます。Cloudflare がこのホスト名の DNS と TLS 証明書を管理します。
+
+デプロイ先を接続してから、Worker とマイグレーションを公開します。
 
 ```sh
 pnpm exec void connect --platform cloudflare

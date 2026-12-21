@@ -2,6 +2,9 @@
 import { defineConfig } from 'void/config'
 
 export default defineConfig({
+  cloudflare: {
+    routes: [{ pattern: 'tm.ikura-hamu.work', custom_domain: true }],
+  },
   worker: {
     compatibility_date: '2026-03-24',
   },

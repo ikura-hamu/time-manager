@@ -1,8 +1,21 @@
 {
   "version": 1,
-  "source": {},
-  "resolved": {
-    "compatibility_date": "2026-03-24"
+  "source": {
+    "routes": [
+      {
+        "pattern": "tm.ikura-hamu.work",
+        "custom_domain": true
+      }
+    ]
   },
-  "text": "{\n  \"compatibility_date\": \"2026-03-24\"\n}\n"
+  "resolved": {
+    "compatibility_date": "2026-03-24",
+    "routes": [
+      {
+        "pattern": "tm.ikura-hamu.work",
+        "custom_domain": true
+      }
+    ]
+  },
+  "text": "{\n  \"compatibility_date\": \"2026-03-24\",\n  \"routes\": [\n    {\n      \"pattern\": \"tm.ikura-hamu.work\",\n      \"custom_domain\": true\n    }\n  ]\n}\n"
 }
