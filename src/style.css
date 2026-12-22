@@ -142,7 +142,9 @@ ol {
 }
 .event-name::before {
   content: '';
-  flex: 0 0 0.65rem;
+  /* WebKit needs an explicit width to include the dot in the label's intrinsic size. */
+  flex: none;
+  inline-size: 0.65rem;
   height: 0.65rem;
   border-radius: 50%;
   background: hsl(var(--event-hue) 49% 52%);
