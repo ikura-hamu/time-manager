@@ -79,3 +79,13 @@
   padding: 0.25rem 0.65rem;
   font-size: 0.75rem;
 }
+@media (max-width: 480px) {
+  .event-with-total {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.125rem;
+  }
+  .event-total {
+    margin-inline-start: 1.15rem;
+  }
+}
