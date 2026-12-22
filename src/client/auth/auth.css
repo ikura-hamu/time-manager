@@ -1,0 +1,17 @@
+.login-wrap {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 1rem;
+}
+.login {
+  width: min(100%, 390px);
+  padding: 1.4rem;
+  display: grid;
+  gap: 1rem;
+}
+@media (max-width: 380px) {
+  .login {
+    padding: 0.75rem;
+  }
+}

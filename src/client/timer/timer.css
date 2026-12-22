@@ -1,0 +1,81 @@
+.timer {
+  border-radius: 18px;
+  background: #193b2e;
+  color: #ecf4e9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.15rem 1.25rem;
+}
+.timer p {
+  color: #d6e7cf;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.9rem, 9vw, 3.3rem);
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+}
+.stop {
+  background: #dbefab;
+  color: #203628;
+}
+.start {
+  min-height: 52px;
+  min-width: 6rem;
+}
+.running {
+  min-width: 6rem;
+  text-align: center;
+  color: #39664e;
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+.event-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+.events > li {
+  padding-block: 0.25rem;
+}
+.event-list-heading,
+.event-with-total {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.event-list-heading span,
+.event-total {
+  color: #536359;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.event-total {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.add-event {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.order-actions button {
+  min-width: 44px;
+  font-size: 1.1rem;
+}
+.order-footer {
+  margin-top: 0.75rem;
+}
+.arrange-button {
+  min-height: 32px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+}

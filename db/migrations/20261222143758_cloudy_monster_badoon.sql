@@ -1,0 +1,1 @@
+ALTER TABLE `events` ADD `sort_order` integer;

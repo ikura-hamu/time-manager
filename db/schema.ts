@@ -6,6 +6,7 @@ export const events = sqliteTable(
   {
     id: text().primaryKey().notNull(),
     name: text().notNull(),
+    sortOrder: integer('sort_order'),
   },
   (table) => [check('events_name_not_empty', sql`length(trim(${table.name})) > 0`)],
 )

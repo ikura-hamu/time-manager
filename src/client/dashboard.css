@@ -1,0 +1,59 @@
+.frame {
+  width: min(100% - 2rem, 680px);
+  margin-inline: auto;
+}
+.top {
+  background: #fdfcf8;
+  border-bottom: 1px solid #e4e6dc;
+}
+.top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  min-height: 64px;
+}
+.dashboard {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem 0 3rem;
+}
+.dashboard nav {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #e9ebe2;
+  border-radius: 13px;
+  width: 100%;
+}
+.dashboard nav button {
+  background: transparent;
+  flex: 1;
+  color: #47574e;
+}
+.dashboard nav .selected {
+  background: #fff;
+  color: #192d23;
+  box-shadow: 0 1px 3px #23382a19;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.6rem;
+}
+.date-buttons button {
+  min-width: 44px;
+  font-size: 1.2rem;
+}
+.date-buttons .today-button {
+  font-size: 0.875rem;
+}
+.logout {
+  font-size: 0.85rem;
+}
+@media (max-width: 380px) {
+  .frame {
+    width: calc(100% - 1rem);
+  }
+}

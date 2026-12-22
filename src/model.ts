@@ -46,3 +46,12 @@ export function readTokyoInput(value: string) {
 export function overlap(start: number, end: number, from: number, to: number) {
   return Math.max(0, Math.min(end, to) - Math.max(start, from))
 }
+
+export function dayEntryPosition(entry: DayEntry, dayStart: number, now: number) {
+  const start = Math.max(0, Date.parse(entry.visibleStartedAt) - dayStart)
+  const end = Math.min(
+    dayMs,
+    (entry.visibleEndedAt ? Date.parse(entry.visibleEndedAt) : now) - dayStart,
+  )
+  return { top: (start / dayMs) * 100, height: (Math.max(0, end - start) / dayMs) * 100 }
+}

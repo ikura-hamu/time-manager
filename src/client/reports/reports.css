@@ -1,0 +1,105 @@
+.totals strong,
+.time-range {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.time-range {
+  color: #4b6053;
+  font-size: 0.82rem;
+}
+.record-details summary {
+  cursor: pointer;
+  padding-block: 0.35rem;
+  color: #294439;
+  font-weight: 650;
+}
+.timeline {
+  --time-column: 3.4rem;
+  height: 72rem;
+  margin-block: 1.1rem;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-hour {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  transform: translateY(-50%);
+  color: #536359;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.timeline-hour span {
+  width: calc(var(--time-column) - 0.55rem);
+  text-align: end;
+}
+.timeline-hour::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #e0e5db;
+}
+.timeline-records {
+  position: absolute;
+  inset: 0 0 0 var(--time-column);
+}
+.timeline-record {
+  position: absolute;
+  inset-inline: 0;
+  min-height: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0.55rem;
+  overflow: hidden;
+  container-type: size;
+  border-radius: 4px;
+  text-align: start;
+  font-size: 0.8rem;
+}
+.timeline-record strong,
+.timeline-record span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-record strong {
+  margin-top: 0.2rem;
+}
+.timeline-record span {
+  font-weight: 400;
+}
+.timeline-record:focus-visible {
+  z-index: 1;
+}
+@container (height < 42px) {
+  .timeline-record span {
+    display: none;
+  }
+}
+@container (height < 23px) {
+  .timeline-record strong {
+    display: none;
+  }
+}
+.editor-dialog {
+  width: min(100% - 2rem, 440px);
+  color: inherit;
+}
+.editor-dialog::backdrop {
+  background: #202e2760;
+}
+.editor {
+  display: grid;
+  gap: 1rem;
+}
+.editor h2 {
+  margin-bottom: 0;
+}
+@media (max-width: 380px) {
+  .time-range {
+    font-size: 0.75rem;
+  }
+}

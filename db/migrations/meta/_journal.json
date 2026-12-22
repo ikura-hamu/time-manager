@@ -8,6 +8,13 @@
       "when": 1797778674369,
       "tag": "20261220145754_cloudy_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797950278758,
+      "tag": "20261222143758_cloudy_monster_badoon",
+      "breakpoints": true
     }
   ]
 }
