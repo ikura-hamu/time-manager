@@ -22,6 +22,13 @@
       "when": 1798174847395,
       "tag": "20261225050047_bored_black_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798188829073,
+      "tag": "20261225085349_unique_hiroim",
+      "breakpoints": true
     }
   ]
 }

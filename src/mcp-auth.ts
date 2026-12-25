@@ -1,22 +1,20 @@
-import { getOAuthProviderApi, type OAuthOptions, type Scope } from '@better-auth/oauth-provider'
-import { createAuthEndpoint } from 'better-auth/api'
-import { z } from 'zod'
-import { ownerId } from './owner'
+import type { McpOptions } from '@better-auth/mcp'
+import type { DBAdapter } from 'better-auth'
 
-export const mcpScopes = ['read', 'timer'] as const
+export const mcpScopes = ['read', 'timer', 'offline_access']
 
-export function mcpOAuthOptions(origin: string): OAuthOptions<Scope[]> {
+export function mcpOAuthOptions(origin: string): McpOptions {
   const resource = origin + '/mcp'
   return {
     loginPage: '/mcp-login',
     consentPage: '/mcp-consent',
-    scopes: [...mcpScopes, 'offline_access'],
+    scopes: mcpScopes,
     grantTypes: ['authorization_code', 'refresh_token'],
-    disableJwtPlugin: true,
+    resource,
+    refreshTokenReuseInterval: 0,
     storeTokens: 'hashed',
     accessTokenExpiresIn: 900,
-    resources: [{ identifier: resource, allowedScopes: [...mcpScopes, 'offline_access'] }],
-    clientRegistrationDefaultResources: [resource],
+    resources: [{ identifier: resource, allowedScopes: mcpScopes }],
     allowDynamicClientRegistration: true,
     allowUnauthenticatedClientRegistration: true,
     clientRegistrationRequirePKCE: true,
@@ -24,35 +22,20 @@ export function mcpOAuthOptions(origin: string): OAuthOptions<Scope[]> {
   }
 }
 
-export function mcpAccessPlugin(options: OAuthOptions<Scope[]>) {
+// JWT signatures remain valid after disconnect. Check the client on every request.
+export async function resolveMcpAccess(
+  adapter: Pick<DBAdapter, 'findOne'>,
+  claims: { sub?: unknown; client_id?: unknown; scope?: unknown },
+  ownerId: string,
+) {
+  if (claims.sub !== ownerId || typeof claims.client_id !== 'string') return null
+  const client = await adapter.findOne<{ disabled?: boolean }>({
+    model: 'oauthClient',
+    where: [{ field: 'clientId', value: claims.client_id }],
+  })
+  if (!client || client.disabled) return null
   return {
-    id: 'time-manager-mcp-access',
-    endpoints: {
-      verifyMcpToken: createAuthEndpoint(
-        '/internal/verify-mcp-token',
-        {
-          method: 'POST',
-          metadata: { SERVER_ONLY: true },
-          body: z.object({ token: z.string().min(1).max(8192) }),
-        },
-        async (context) => {
-          const provider = getOAuthProviderApi(context, options)
-          // Validate provider-managed opaque access tokens against current D1 state.
-          const token = await provider.requireActiveAccessToken(context.body.token)
-          const audience = new URL('/mcp', context.context.baseURL).href
-          if (
-            token.sub !== ownerId ||
-            typeof token.client_id !== 'string' ||
-            token.cnf ||
-            !(Array.isArray(token.aud) ? token.aud : [token.aud]).includes(audience)
-          )
-            return null
-          return {
-            clientId: token.client_id,
-            scopes: typeof token.scope === 'string' ? token.scope.split(' ') : [],
-          }
-        },
-      ),
-    },
+    clientId: claims.client_id,
+    scopes: typeof claims.scope === 'string' ? claims.scope.split(' ') : [],
   }
 }

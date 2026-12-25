@@ -15,7 +15,7 @@ export const DELETE = defineHandler(async (context) => {
     ],
   })
   if (!grant) return context.json(apiError('NOT_FOUND', '接続が見つかりません。'), 404)
-  // Disabling the client immediately invalidates all its access and refresh tokens.
+  // The MCP handler checks this flag even for previously issued JWTs.
   await adapter.update({
     model: 'oauthClient',
     where: [{ field: 'clientId', value: id }],

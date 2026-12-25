@@ -1,14 +1,17 @@
-import { oauthProvider } from '@better-auth/oauth-provider'
+import { mcp } from '@better-auth/mcp'
+import { jwt } from 'better-auth/plugins/jwt'
 import { hashPassword, verifyPassword } from 'better-auth/crypto'
 import { defineAuth } from 'void/auth'
-import { mcpAccessPlugin, mcpOAuthOptions } from './src/mcp-auth'
+import { mcpOAuthOptions } from './src/mcp-auth'
 import { ownerId } from './src/owner'
 
 export default defineAuth(({ defaults, request }) => {
   const options = mcpOAuthOptions(new URL(request.url).origin)
   return {
     ...defaults,
-    plugins: [...(defaults.plugins ?? []), oauthProvider(options), mcpAccessPlugin(options)],
+    // Only OAuth should issue tokens with the signing keys used by MCP.
+    disabledPaths: [...(defaults.disabledPaths ?? []), '/token'],
+    plugins: [...(defaults.plugins ?? []), jwt({ disableSettingJwtHeader: true }), mcp(options)],
     emailAndPassword: {
       ...defaults.emailAndPassword,
       enabled: true,

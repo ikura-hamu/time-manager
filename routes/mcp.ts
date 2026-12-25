@@ -1,8 +1,11 @@
+import { requireMcpAuth } from '@better-auth/mcp'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { defineHandler } from 'void'
 import { getAuth } from 'void/auth'
 import { z } from 'zod'
+import { mcpScopes, resolveMcpAccess } from '../src/mcp-auth'
+import { ownerId } from '../src/owner'
 import { parseDay } from '../src/model'
 import { activeEntry, listEvents, report, serialize, startTimer, stopTimer } from '../src/records'
 
@@ -92,44 +95,41 @@ const handle = defineHandler(async (context) => {
   const requestOrigin = request.headers.get('Origin')
   if (requestOrigin && requestOrigin !== origin) return new Response(null, { status: 403 })
 
-  const bearer = request.headers.get('Authorization')?.match(/^Bearer (\S{1,8192})$/i)?.[1]
-  const access = bearer
-    ? await getAuth(context)
-        .api.verifyMcpToken({ body: { token: bearer } })
-        .catch((error: unknown) => {
-          if (error instanceof Error && 'statusCode' in error && error.statusCode === 401)
-            return null
-          throw error
+  const auth = getAuth(context)
+  return requireMcpAuth(
+    auth,
+    async (request, claims) => {
+      const { adapter } = await auth.$context
+      const access = await resolveMcpAccess(adapter, claims, ownerId)
+      if (!access) {
+        return new Response(null, {
+          status: 401,
+          headers: {
+            'Cache-Control': 'no-store',
+            'WWW-Authenticate': `Bearer error="invalid_token", resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp"`,
+          },
         })
-    : null
-  if (!access) {
-    const metadata = origin + '/.well-known/oauth-protected-resource/mcp'
-    const challenge = `Bearer resource_metadata="${metadata}", scope="read timer offline_access"`
-    return new Response(null, {
-      status: 401,
-      headers: {
-        'WWW-Authenticate': bearer ? challenge + ', error="invalid_token"' : challenge,
-        'Cache-Control': 'no-store',
-      },
-    })
-  }
-  if (request.method !== 'POST') {
-    return new Response(null, {
-      status: 405,
-      headers: { Allow: 'POST', 'Cache-Control': 'no-store' },
-    })
-  }
+      }
+      if (request.method !== 'POST') {
+        return new Response(null, {
+          status: 405,
+          headers: { Allow: 'POST', 'Cache-Control': 'no-store' },
+        })
+      }
 
-  const server = createServer(access)
-  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
-  await server.connect(transport)
-  try {
-    const response = await transport.handleRequest(request)
-    response.headers.set('Cache-Control', 'no-store')
-    return response
-  } finally {
-    await server.close()
-  }
+      const server = createServer(access)
+      const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
+      await server.connect(transport)
+      try {
+        const response = await transport.handleRequest(request)
+        response.headers.set('Cache-Control', 'no-store')
+        return response
+      } finally {
+        await server.close()
+      }
+    },
+    { resource: origin + '/mcp', challengeScopes: mcpScopes },
+  )(request)
 })
 
 export const POST = handle
