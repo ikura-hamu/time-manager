@@ -2,8 +2,8 @@
 import { defineConfig } from 'void/config'
 
 const oauthPages = {
-  '/mcp-login': '/index.html',
-  '/mcp-consent': '/index.html',
+  '/mcp-login': '/',
+  '/mcp-consent': '/',
 }
 const oauthHeaders = [
   'Cache-Control: no-store',
