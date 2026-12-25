@@ -14,6 +14,16 @@ const timeFormat = new Intl.DateTimeFormat('ja-JP', {
   minute: '2-digit',
   hourCycle: 'h23',
 })
+const operationTime = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo',
+  month: 'numeric',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+const operationNames = { start: '開始', stop: '終了', edit: '時刻編集' }
+const formatTime = (value: string | null) => (value ? operationTime.format(Date.parse(value)) : '—')
+
 const hours = Array.from({ length: 25 }, (_, hour) => String(hour).padStart(2, '0') + ':00')
 
 export function Timeline({
@@ -55,6 +65,25 @@ export function Timeline({
                     {name}
                   </strong>
                   <p className="time-range">{range}</p>
+                  {entry.history?.length ? (
+                    <ul className="muted">
+                      {entry.history.map((change) => (
+                        <li key={change.id}>
+                          {formatTime(change.at)} {operationNames[change.action]} ·{' '}
+                          {change.actor === 'mcp'
+                            ? 'AI（MCP · ' + change.clientId?.slice(-8) + '）'
+                            : '本人'}
+                          {change.action === 'edit' && (
+                            <p>
+                              {formatTime(change.previousStartedAt)} –{' '}
+                              {formatTime(change.previousEndedAt)} → {formatTime(change.startedAt)}{' '}
+                              – {formatTime(change.endedAt)}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
                 {entry.endedAt && (
                   <button
@@ -88,7 +117,10 @@ export function Timeline({
             const title = name + '　' + range
             const content = (
               <>
-                <strong>{name}</strong>
+                <strong>
+                  {name}
+                  {entry.history?.some((change) => change.actor === 'mcp') ? ' · AI' : ''}
+                </strong>
                 <span>{range}</span>
               </>
             )

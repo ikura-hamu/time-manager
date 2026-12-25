@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { shiftDay, tokyoDay, weekStart } from '../model'
+import { AiConnections } from './auth/AiConnections'
 import { formatDay } from './presentation'
 import { DayScreen } from './reports/DayScreen'
 import { Totals } from './reports/Totals'
@@ -127,6 +128,7 @@ export function Dashboard({ onSignOut }: { onSignOut: () => void }) {
           ))}
         {tab === 'week' &&
           (data.weekReport ? <Totals totals={data.weekReport.totals} /> : <Loading />)}
+        <AiConnections />
       </main>
     </>
   )

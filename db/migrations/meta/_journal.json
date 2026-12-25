@@ -15,6 +15,13 @@
       "when": 1797950278758,
       "tag": "20261222143758_cloudy_monster_badoon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798174847395,
+      "tag": "20261225050047_bored_black_queen",
+      "breakpoints": true
     }
   ]
 }

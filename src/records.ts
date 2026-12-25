@@ -1,6 +1,8 @@
 import { db, sql } from 'void/db'
-import { entries, events } from '../db/schema'
+import { entries, entryHistory, events } from '../db/schema'
 import { overlap, parseDay, shiftDay, weekStart, type Entry } from './model'
+
+const iso = (value: number | null) => (value === null ? null : new Date(value).toISOString())
 
 export function serialize(row: typeof entries.$inferSelect): Entry {
   return {
@@ -60,11 +62,36 @@ export async function report(date: string, weekly: boolean) {
   }
   const sorted = [...totals.values()].sort((left, right) => right.durationMs - left.durationMs)
   if (weekly) return { weekStart: first, weekEndExclusive: last, totals: sorted }
+  const history = rows.length
+    ? await db
+        .select()
+        .from(entryHistory)
+        .where(
+          sql`${entryHistory.entryId} IN (SELECT value FROM json_each(${JSON.stringify(rows.map(({ entry }) => entry.id))}))`,
+        )
+        .orderBy(entryHistory.id)
+    : []
+  const byEntry = new Map<string, typeof history>()
+  for (const change of history) {
+    if (!byEntry.has(change.entryId)) byEntry.set(change.entryId, [])
+    byEntry.get(change.entryId)!.push(change)
+  }
   return {
     date,
     totals: sorted,
     entries: rows.map(({ entry }) => ({
       ...serialize(entry),
+      history: (byEntry.get(entry.id) ?? []).map((change) => ({
+        id: change.id,
+        action: change.action,
+        actor: change.clientId ? 'mcp' : 'owner',
+        clientId: change.clientId,
+        at: new Date(change.atMs).toISOString(),
+        previousStartedAt: iso(change.previousStart),
+        previousEndedAt: iso(change.previousEnd),
+        startedAt: new Date(change.started).toISOString(),
+        endedAt: iso(change.ended),
+      })),
       visibleStartedAt: new Date(Math.max(entry.startedAtMs, from)).toISOString(),
       visibleEndedAt:
         entry.endedAtMs === null && now < to
@@ -72,4 +99,42 @@ export async function report(date: string, weekly: boolean) {
           : new Date(Math.min(entry.endedAtMs ?? now, to)).toISOString(),
     })),
   }
+}
+
+export function listEvents() {
+  return db
+    .select({ id: events.id, name: events.name })
+    .from(events)
+    .orderBy(sql`${events.sortOrder} IS NULL`, events.sortOrder, events.name, events.id)
+}
+
+export async function startTimer(eventId: string, actorClientId: string | null) {
+  const event = await db
+    .select({ id: events.id })
+    .from(events)
+    .where(sql`${events.id} = ${eventId}`)
+    .get()
+  if (!event) return { error: 'NOT_FOUND' } as const
+  const startedAtMs = sql<number>`max(${Date.now()},
+    coalesce((SELECT max(ended_at_ms) FROM time_entries), 0))`
+  const row = await db
+    .insert(entries)
+    .values({ id: crypto.randomUUID(), eventId, startedAtMs, actorClientId })
+    .onConflictDoNothing()
+    .returning()
+    .get()
+  if (!row) return { error: 'ALREADY_ACTIVE' } as const
+  return { entry: serialize(row) }
+}
+
+export async function stopTimer(id: string, actorClientId: string | null) {
+  const matchesId = sql`${entries.id} = ${id}`
+  const updated = await db
+    .update(entries)
+    .set({ endedAtMs: sql`max(${Date.now()}, ${entries.startedAtMs} + 1)`, actorClientId })
+    .where(sql`${matchesId} AND ${entries.endedAtMs} IS NULL`)
+    .returning()
+    .get()
+  const row = updated ?? (await db.select().from(entries).where(matchesId).get())
+  return row ? serialize(row) : null
 }

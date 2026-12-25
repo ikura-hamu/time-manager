@@ -1,14 +1,9 @@
 import { defineHandler } from 'void'
 import { db, sql } from 'void/db'
 import { events } from '../../db/schema'
-import { apiError } from '../../src/records'
+import { apiError, listEvents } from '../../src/records'
 
-export const GET = defineHandler(async () => ({
-  events: await db
-    .select({ id: events.id, name: events.name })
-    .from(events)
-    .orderBy(sql`${events.sortOrder} IS NULL`, events.sortOrder, events.name, events.id),
-}))
+export const GET = defineHandler(async () => ({ events: await listEvents() }))
 
 export const POST = defineHandler(async (context) => {
   const body = await context.req.json().catch(() => null)
