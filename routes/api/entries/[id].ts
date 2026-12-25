@@ -22,7 +22,7 @@ export const PATCH = defineHandler(async (context) => {
   const matchesId = sql`${entries.id} = ${id}`
   const row = await db
     .update(entries)
-    .set({ startedAtMs, endedAtMs })
+    .set({ startedAtMs, endedAtMs, actorClientId: null })
     .where(sql`${matchesId} AND ${entries.endedAtMs} IS NOT NULL
       AND NOT EXISTS (
         SELECT 1 FROM time_entries AS other

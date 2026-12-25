@@ -1,6 +1,21 @@
 export type Event = { id: string; name: string }
 export type Entry = { id: string; eventId: string; startedAt: string; endedAt: string | null }
-export type DayEntry = Entry & { visibleStartedAt: string; visibleEndedAt: string | null }
+export type EntryChange = {
+  id: number
+  action: 'start' | 'stop' | 'edit'
+  actor: 'owner' | 'mcp'
+  clientId: string | null
+  at: string
+  previousStartedAt: string | null
+  previousEndedAt: string | null
+  startedAt: string
+  endedAt: string | null
+}
+export type DayEntry = Entry & {
+  history?: EntryChange[]
+  visibleStartedAt: string
+  visibleEndedAt: string | null
+}
 export type EventTotal = { eventId: string; eventName: string; durationMs: number }
 export type DayReport = { date: string; entries: DayEntry[]; totals: EventTotal[] }
 export type WeekReport = { weekStart: string; weekEndExclusive: string; totals: EventTotal[] }

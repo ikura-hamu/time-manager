@@ -19,9 +19,12 @@
     "owner": "node scripts/owner.mjs"
   },
   "dependencies": {
+    "@better-auth/mcp": "1.7.31",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "better-auth": "1.7.31",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/react": "19.3.4",

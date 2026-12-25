@@ -3,7 +3,13 @@ import { signIn } from '../api'
 import { Brand } from '../ui'
 import './auth.css'
 
-export function SignIn({ onSuccess }: { onSuccess: () => void }) {
+export function SignIn({
+  onSuccess,
+  oauthSignIn,
+}: {
+  onSuccess: () => void
+  oauthSignIn?: (email: string, password: string) => Promise<void>
+}) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -12,10 +18,13 @@ export function SignIn({ onSuccess }: { onSuccess: () => void }) {
     setBusy(true)
     setError('')
     try {
-      const result = await signIn(
-        String(fields.get('email')).trim(),
-        String(fields.get('password')),
-      )
+      const email = String(fields.get('email')).trim()
+      const password = String(fields.get('password'))
+      if (oauthSignIn) {
+        await oauthSignIn(email, password)
+        return
+      }
+      const result = await signIn(email, password)
       if (result.error) {
         setError(
           result.error.status === 429
@@ -23,8 +32,12 @@ export function SignIn({ onSuccess }: { onSuccess: () => void }) {
             : 'ログインできませんでした。入力内容を確認してください。',
         )
       } else onSuccess()
-    } catch {
-      setError('通信に失敗しました。もう一度お試しください。')
+    } catch (failure) {
+      setError(
+        oauthSignIn && failure instanceof Error
+          ? failure.message
+          : '通信に失敗しました。もう一度お試しください。',
+      )
     } finally {
       setBusy(false)
     }
